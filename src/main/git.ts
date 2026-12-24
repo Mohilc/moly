@@ -257,7 +257,7 @@ export async function findRepoRoot(folder: string, env: NodeJS.ProcessEnv): Prom
   try {
     // Untranslated, so the message below can be recognised under any login-shell locale.
     const output = await git(folder, ['rev-parse', '--show-toplevel'], { ...env, LC_ALL: 'C' })
-    return withoutLineEnd(output)
+    return realpath(resolve(withoutLineEnd(output)))
   } catch (error) {
     if (messageOf(error).includes('fatal: not a git repository')) {
       return null

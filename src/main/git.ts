@@ -21,6 +21,7 @@ import { pathList } from '../shared/git-paths'
 import { t, tEnglish } from '../renderer/src/strings/t'
 import { lockGone } from './busy-file'
 import { atPath, hasCode, isPermissionDenied, unlessCode } from './errno'
+import { isSamePath } from './path-check'
 import { stopProcessTree } from './process/stop-tree'
 import { platform } from './platform'
 import { worktreeFolderName } from './worktree-name'
@@ -257,7 +258,7 @@ export async function findRepoRoot(folder: string, env: NodeJS.ProcessEnv): Prom
   try {
     // Untranslated, so the message below can be recognised under any login-shell locale.
     const output = await git(folder, ['rev-parse', '--show-toplevel'], { ...env, LC_ALL: 'C' })
-    return realpath(resolve(withoutLineEnd(output)))
+    return withoutLineEnd(output)
   } catch (error) {
     if (messageOf(error).includes('fatal: not a git repository')) {
       return null
@@ -455,7 +456,7 @@ export async function validateTaskWorktree(
 ): Promise<void> {
   if (
     (await realpath(worktreePath)) !== worktreePath ||
-    (await findRepoRoot(worktreePath, env)) !== worktreePath ||
+    !isSamePath((await findRepoRoot(worktreePath, env)) ?? '', worktreePath) ||
     (await canonicalRepo(worktreePath, env)) !== (await canonicalRepo(repoPath, env)) ||
     (await currentBranch(worktreePath, env)) !== `refs/heads/${branch}`
   )
